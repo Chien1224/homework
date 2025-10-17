@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SDGs性別平權</title>
+  <style>
+    body,html{margin:0;padding:0;height:100%;font-family:'Noto Sans TC',sans-serif;background:url('https://i.imgur.com/Vh1rD3Q.jpg') center/cover no-repeat;overflow:hidden;}
+    header{position:fixed;top:10px;left:20px;font-size:28px;font-weight:800;color:#fff;text-shadow:1px 1px 3px #000;}
+    .score{position:fixed;top:10px;right:20px;font-size:20px;font-weight:bold;color:#fff;text-shadow:1px 1px 3px #000;}
+    .village{position:relative;width:100%;height:100%;}
+    .hut{position:absolute;width:80px;height:80px;cursor:pointer;transition:transform 0.2s;}
+    .hut:hover{transform:scale(1.1);} 
+    .question-box{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:opacity 0.3s;z-index:100;}
+    .question-box.active{visibility:visible;opacity:1;}
+    .question{background:#fff;padding:20px;border-radius:10px;max-width:400px;width:90%;text-align:center;}
+    .question h3{margin:0 0 15px;}
+    .question button{display:block;margin:8px auto;padding:8px 12px;border:none;border-radius:6px;background:#4a90e2;color:#fff;cursor:pointer;}
+    .question button:hover{background:#357ABD;}
+    .result-box{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:opacity 0.3s;z-index:200;}
+    .result-box.active{visibility:visible;opacity:1;}
+    .result{background:#fff;padding:30px;border-radius:10px;text-align:center;}
+    .result h2{margin:0 0 20px;}
+    .result button{padding:10px 16px;margin:5px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;}
+    .retry{background:#e74c3c;color:#fff;}
+    .next{background:#2ecc71;color:#fff;}
+  </style>
+</head>
+<body>
+  <header>SDGs性別平權</header>
+  <div class="score">答對題數：<span id="score">0</span> / 10</div>
+  <div class="village" id="village"></div>
+
+  <div class="question-box" id="questionBox">
+    <div class="question">
+      <h3 id="questionText"></h3>
+      <div id="options"></div>
+    </div>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <div class="result" id="resultContent"></div>
+  </div>
+
+  <script>
+    const questions=[
+      {q:'性別平權是聯合國永續發展目標中的第幾項？',a:['第1項','第3項','第5項'],correct:2},
+      {q:'以下哪項最能促進性別平權？',a:['限制女性就業','推動同工同酬','減少女性教育機會'],correct:1},
+      {q:'「性別刻板印象」會造成什麼影響？',a:['促進多元選擇','限制個人發展','提高創造力'],correct:1},
+      {q:'下列哪一項是性別平權的重要原則？',a:['尊重多樣性','限制男性權利','忽視性別差異'],correct:0},
+      {q:'哪個行動能支持職場性別平等？',a:['鼓勵男性育嬰假','只聘用女性','拒絕女性升遷'],correct:0},
+      {q:'教育中推動性別平權的重點是？',a:['強化刻板印象','尊重與包容','分性別授課'],correct:1},
+      {q:'性別平權只與女性有關嗎？',a:['是','否'],correct:1},
+      {q:'為何需要推動性別平權？',a:['促進社會公義','減少社會多樣性','提高競爭排他性'],correct:0},
+      {q:'在家庭中實踐性別平權的例子是？',a:['共同分擔家務','只讓媽媽做家事','爸爸不育兒'],correct:0},
+      {q:'哪個職業最需要女性參與？',a:['所有職業皆可','只有教育業','只有護理業'],correct:0}
+    ];
+
+    let score=0,answered=0;
+    const village=document.getElementById('village');
+    const scoreEl=document.getElementById('score');
+    const qBox=document.getElementById('questionBox');
+    const qText=document.getElementById('questionText');
+    const optBox=document.getElementById('options');
+    const resultBox=document.getElementById('resultBox');
+    const resultContent=document.getElementById('resultContent');
+
+    function initVillage(){
+      for(let i=0;i<10;i++){
+        const hut=document.createElement('img');
+        hut.src='https://i.imgur.com/wtVJcWb.png'; // 茅草屋示意圖
+        hut.className='hut';
+        hut.style.left=Math.random()*80+"%";
+        hut.style.top=Math.random()*70+20+"%";
+        hut.dataset.index=i;
+        hut.addEventListener('click',()=>openQuestion(i,hut));
+        village.appendChild(hut);
+      }
+    }
+
+    function openQuestion(index,hut){
+      if(hut.dataset.answered) return;
+      hut.dataset.answered=true;
+      const q=questions[index];
+      qText.textContent=q.q;
+      optBox.innerHTML='';
+      q.a.forEach((opt,i)=>{
+        const btn=document.createElement('button');
+        btn.textContent=opt;
+        btn.onclick=()=>checkAnswer(i===q.correct);
+        optBox.appendChild(btn);
+      });
+      qBox.classList.add('active');
+    }
+
+    function checkAnswer(correct){
+      qBox.classList.remove('active');
+      if(correct) score++;
+      answered++;
+      scoreEl.textContent=score;
+      if(answered===questions.length) endGame();
+    }
+
+    function endGame(){
+      resultBox.classList.add('active');
+      if(score>=8){
+        resultContent.innerHTML=`<h2>任務成功！</h2><p>你答對了 ${score} 題。</p><button class='next' onclick="location.href='level2.html'">前往下一關</button>`;
+      } else {
+        resultContent.innerHTML=`<h2>挑戰失敗</h2><p>你只答對了 ${score} 題，請重新挑戰！</p><button class='retry' onclick='location.reload()'>重新挑戰</button>`;
+      }
+    }
+
+    initVillage();
+  </script>
+</body>
+</html>
